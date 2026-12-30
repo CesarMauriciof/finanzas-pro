@@ -21,22 +21,41 @@ export default function ImportarPage() {
 
   const handleImport = async () => {
     setLoading(true);
-    const { data: categorias } = await supabase.from('categorias').select('id, nombre');
-    const { data: { user } } = await supabase.auth.getUser();
+    try {
+      const { data: categorias, error: catError } = await supabase.from('categorias').select('id, nombre');
+      if (catError) throw new Error("Error cargando categorías: " + catError.message);
+      
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("No hay usuario autenticado");
 
-    const transacciones = data.map(row => ({
-      user_id: user?.id,
-      fecha: row.fecha,
-      descripcion: row.descripcion,
-      monto: Number(row.monto),
-      naturaleza: row.naturaleza,
-      categoria_id: categorias?.find(c => c.nombre === row.categoria)?.id,
-      persona_vinculada: row.persona_vinculada
-    }));
+      const transacciones = data.map(row => {
+        const categoria = categorias?.find(c => c.nombre.trim() === row.categoria?.trim());
+        return {
+          user_id: user.id,
+          fecha: row.fecha,
+          descripcion: row.descripcion,
+          monto: Number(row.monto),
+          naturaleza: row.naturaleza,
+          categoria_id: categoria?.id || null,
+          persona_vinculada: row.persona_vinculada
+        };
+      });
 
-    await supabase.from('transacciones').insert(transacciones);
-    setLoading(false);
-    alert('Importación exitosa');
+      const { error: insError } = await supabase.from('transacciones').insert(transacciones);
+      
+      if (insError) {
+        console.error("Error detallado de Supabase:", insError);
+        alert("Error al guardar: " + insError.message);
+      } else {
+        alert('Importación exitosa');
+        setData([]); // Limpiar vista previa
+      }
+    } catch (err: any) {
+      console.error(err);
+      alert("Error general: " + err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
