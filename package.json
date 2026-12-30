@@ -1,0 +1,24 @@
+{
+  "name": "finanzas-pro",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.97.0",
+    "papaparse": "^5.7.2",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.3"
+  }
+}
